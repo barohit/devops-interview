@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment 
+metadata: 
+  name: api-deployment
+spec: 
+  replicas: 3
+  selector:
+    matchLabels:
+      app: api-deployment
+  template: 
+    metadata: 
+      labels: 
+        app: api-deployment
+    spec: 
+      containers: 
+        - name: api-image
+          image: celery_api_image:1.0.0
+          imagePullPolicy: Never
+          ports: 
+            - containerPort: 5000
+          args: 
+            - {{ .Values.entrypoint_commands.api }}
+          env: 
+            - name: REDIS_URI
+              value: "redis://{{ .Values.db_cache_configuration.redis.service_name }}:{{ .Values.db_cache_configuration.redis.port }}"
+            - name: DATABASE_URI
+              value: "postgresql+psycopg://{{ .Values.db_cache_configuration.postgres.service_name }}:{{ .Values.db_cache_configuration.postgres.port }}"
+            - name: AGGREGATE_QUEUE
+              value: "aggregate"
+            - name: INCREMENT_QUEUE
+              value: "increment"
+            - name: CELERY_BROKER_URL
+              value: "amqp://{{ .Values.db_cache_configuration.rabbitmq.user }}:{{ .Values.db_cache_configuration.rabbitmq.pass }}@{{ .Values.db_cache_configuration.rabbitmq.service_name }}:{{ .Values.db_cache_configuration.rabbitmq.port }}//"
+           

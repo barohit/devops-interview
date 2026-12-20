@@ -1,0 +1,4 @@
+apiVersion: v2
+name: Celery_API_Worker_deployment
+version: 1.0.0
+

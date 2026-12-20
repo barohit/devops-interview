@@ -1,3 +1,4 @@
+import os
 from celery import Celery
 from celery.signals import task_postrun, task_prerun
 from celery.utils.log import get_task_logger
@@ -5,7 +6,7 @@ from kombu import Exchange, Queue
 
 
 logger = get_task_logger(__name__)
-
+celery_broker_url = os.environ.get("CELERY_BROKER_URL")
 
 def _task_name(sender) -> str:
     """Resolve a human-friendly task name for signal callbacks."""
@@ -32,6 +33,7 @@ def create_celery_app() -> Celery:
     app = Celery(
         "interview",
         include=modules,
+        broker_url=celery_broker_url
     )
 
     default_exchange = Exchange("default", type="direct", durable=True)
